@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>RISE COACHING</title>
+<style>
+:root{
+  --gold:#e8b84b;--orange:#c8921a;--dark-orange:#d4691a;
+  --bg:#1a1410;--bg2:#221a0e;--bg3:#2a1e0e;
+  --border:#3a2a18;--border2:#4a3a22;
+  --text:#c8b890;--text2:#8a7a5a;--text3:#6a5a3a;
+  --green:#22c55e;--red:#e85a3a;--blue:#6aade8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0c08;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+.app-shell{width:100%;max-width:480px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:#0f0c08;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:opacity 0.6s}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-logo{font-size:70px;animation:pulse 1.2s ease-in-out infinite}
+.splash-title{font-size:26px;font-weight:700;letter-spacing:4px;color:var(--gold);margin-top:16px}
+.splash-title span{color:var(--dark-orange)}
+.splash-sub{font-size:11px;color:var(--text2);letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+.splash-bar{width:160px;height:3px;background:#2a1e0e;border-radius:3px;margin-top:28px;overflow:hidden}
+.splash-bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:3px;width:0;animation:loadbar 1.8s ease forwards}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes loadbar{0%{width:0}100%{width:100%}}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(180deg,#120e08,var(--bg));padding:1rem 1rem 0.8rem;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.logo-circle{width:48px;height:48px;border-radius:50%;background:var(--bg3);border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.logo-text .logo-main{font-size:17px;font-weight:700;letter-spacing:3px;color:var(--gold)}
+.logo-text .logo-accent{color:var(--dark-orange)}
+.logo-text .logo-sub{font-size:8px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.streak-badge{margin-left:auto;background:linear-gradient(135deg,#2a1e0e,#3a2a10);border:1px solid var(--orange);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--gold);display:flex;align-items:center;gap:5px;font-weight:600}
+
+/* ── NAV ── */
+.nav{display:flex;background:#0f0c08;border-bottom:1px solid var(--border);position:sticky;top:73px;z-index:9}
+.nav-btn{flex:1;padding:10px 2px 8px;font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all 0.2s;border-bottom:2px solid transparent;position:relative}
+.nav-btn.active{color:var(--gold);border-bottom:2px solid var(--gold)}
+.nav-btn .nav-icon{font-size:18px;transition:transform 0.2s}
+.nav-btn.active .nav-icon{transform:scale(1.15)}
+
+/* ── PAGES ── */
+.page{display:none;padding:1rem;background:var(--bg);min-height:calc(100vh - 130px);animation:fadeIn 0.25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── QUOTE BANNER ── */
+.quote-banner{background:linear-gradient(135deg,#221a0e,#2a1e08);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;position:relative;overflow:hidden}
+.quote-banner::before{content:'❝';position:absolute;left:10px;top:4px;font-size:28px;color:var(--orange);opacity:0.3;line-height:1}
+.quote-text{font-size:12px;color:var(--text);font-style:italic;line-height:1.5;padding-right:8px}
+.quote-author{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* ── GREETING ── */
+.greeting{margin-bottom:14px}
+.greeting-time{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.greeting-msg{font-size:20px;font-weight:700;color:var(--gold);margin-top:2px}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;transition:transform 0.15s}
+.stat-card:active{transform:scale(0.96)}
+.stat-num{font-size:20px;font-weight:700;color:var(--gold)}
+.stat-label{font-size:9px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* ── WEEK PROGRESS ── */
+.week-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.week-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.week-title{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:500}
+.week-count{font-size:13px;font-weight:700;color:var(--gold)}
+.week-dots{display:flex;gap:5px}
+.week-dot{flex:1;height:8px;border-radius:4px;background:#2a1e0e;transition:background 0.3s}
+.week-dot.done{background:var(--orange)}
+.week-dot.today{background:var(--gold);box-shadow:0 0 6px rgba(232,184,75,0.4)}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-size:10px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:6px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── HOME WORKOUT CARD ── */
+.next-workout-card{background:linear-gradient(135deg,var(--bg2),#241c0a);border:1px solid var(--orange);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.nw-icon{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--bg3),#3a2a10);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--orange)}
+.nw-info{flex:1}
+.nw-name{font-size:14px;font-weight:600;color:var(--text)}
+.nw-meta{font-size:11px;color:var(--text3);margin-top:3px}
+.nw-badge{background:var(--orange);color:#1a1410;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700}
+
+/* ── TASKS ── */
+.progress-row{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.prog-circle{position:relative;width:56px;height:56px;flex-shrink:0}
+.prog-circle svg{transform:rotate(-90deg)}
+.prog-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:800;color:var(--gold)}
+.filter-row{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px}
+.filter-row::-webkit-scrollbar{display:none}
+.filt-btn{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);font-size:11px;cursor:pointer;white-space:nowrap;transition:all 0.15s;font-weight:500}
+.filt-btn.active{background:var(--orange);color:#1a1410;border-color:var(--orange);font-weight:700}
+.add-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.add-box-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.add-box input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:13px;outline:none;transition:border-color 0.2s}
+.add-box input::placeholder{color:#4a3a22}
+.add-box input:focus{border-color:var(--orange)}
+.add-box-row{display:flex;gap:7px}
+.add-box select{flex:1;padding:9px 8px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:12px;outline:none}
+.add-box select option{background:#1a1410}
+.add-box .add-btn{padding:9px 16px;background:var(--orange);color:#1a1410;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:800;flex-shrink:0;transition:background 0.15s,transform 0.1s}
+.add-box .add-btn:active{transform:scale(0.95);background:var(--gold)}
+.task-list-wrap{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.task-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;position:relative;overflow:hidden;transition:all 0.2s}
+.task-card:active{transform:scale(0.98)}
+.task-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px}
+.task-card.urgent::before{background:var(--red)}
+.task-card.high::before{background:var(--gold)}
+.task-card.normal::before{background:var(--border)}
+.task-card.done-card{opacity:0.45}
+.task-card.done-card::before{background:var(--green)!important}
+.task-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;transition:all 0.25s}
+.task-card.done-card .task-check{background:var(--green);border-color:var(--green);color:#fff;font-weight:800}
+.task-body{flex:1;min-width:0}
+.task-name{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-bottom:4px}
+.task-card.done-card .task-name{text-decoration:line-through;color:#5a5a5a}
+.task-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.pri-tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.p-urgent{background:#3a1208;color:var(--red);border:1px solid var(--red)}
+.p-high{background:#2a1e08;color:var(--gold);border:1px solid var(--gold)}
+.p-normal{background:#1e1a14;color:var(--text3);border:1px solid var(--border)}
+.cat-tag{font-size:10px;padding:2px 8px;border-radius:10px}
+.c-sport{background:#2a1e0e;color:var(--orange);border:1px solid #5a3a18}
+.c-personal{background:#0e1a2a;color:var(--blue);border:1px solid #2a4a6a}
+.c-work{background:#0e2a1a;color:#6ac88a;border:1px solid #2a6a4a}
+.done-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:#0a2a0a;color:var(--green);border:1px solid var(--green);font-weight:600}
+.del-x{background:none;border:none;color:#3a2a18;cursor:pointer;font-size:15px;padding:0 2px;flex-shrink:0;line-height:1;transition:color 0.15s}
+.del-x:hover,.del-x:active{color:var(--red)}
+.done-sec-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.done-green-badge{background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.done-green-line{flex:1;height:1px;background:#1e3a1e}
+.done-green-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green)}
+
+/* ── WORKOUT ── */
+.w-add-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.w-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.w-name-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:13px;outline:none;transition:border-color 0.2s}
+.w-name-input::placeholder{color:#4a3a22}
+.w-name-input:focus{border-color:var(--orange)}
+.w-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.w-select{padding:9px 8px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:12px;outline:none;flex:1;min-width:100px}
+.w-select option{background:#1a1410}
+.dur-wrap{display:flex;align-items:center;gap:6px;background:#1a1410;border:1px solid var(--border);border-radius:8px;padding:7px 10px;flex:1}
+.dur-label{font-size:11px;color:var(--text2);white-space:nowrap}
+.dur-controls{display:flex;align-items:center;gap:7px}
+.dur-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--gold);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;transition:all 0.1s}
+.dur-btn:active{background:#3a2a10;transform:scale(0.92)}
+.dur-val{font-size:18px;font-weight:800;color:var(--gold);min-width:34px;text-align:center}
+.dur-unit{font-size:11px;color:var(--text2)}
+.w-add-btn{padding:9px 16px;background:var(--orange);color:#1a1410;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:800;flex-shrink:0;transition:all 0.1s}
+.w-add-btn:active{transform:scale(0.95)}
+.workout-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all 0.2s}
+.workout-icon-box{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--bg3),#3a2a10);border:1px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.w-info{flex:1;min-width:0}
+.w-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-meta{font-size:11px;color:var(--text3);margin-top:3px}
+.w-dur-badge{background:linear-gradient(135deg,var(--bg3),#3a2a10);border:1px solid var(--orange);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
+.w-del{background:none;border:none;color:#3a2a18;cursor:pointer;font-size:14px;padding:0 2px;line-height:1;transition:color 0.15s}
+.w-del:hover{color:var(--red)}
+
+/* ── CALENDAR ── */
+.cal-nav{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.cal-arrow{background:var(--bg3);border:1px solid var(--border2);color:var(--gold);cursor:pointer;font-size:22px;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;user-select:none;font-weight:700;transition:all 0.15s}
+.cal-arrow:active{background:#3a2a10;transform:scale(0.93)}
+.cal-center{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal-month-name{font-size:18px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.cal-year-name{font-size:11px;color:var(--text2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}
+.cal-hdr{text-align:center;font-size:10px;color:var(--text3);padding:5px 0;font-weight:600}
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid transparent;transition:all 0.15s;color:var(--text2);position:relative}
+.cal-day:active{transform:scale(0.9)}
+.cal-day:hover{background:var(--bg3);color:var(--text)}
+.cal-day.today{background:var(--orange);color:#1a1410;font-weight:800;box-shadow:0 2px 8px rgba(200,146,26,0.4)}
+.cal-day.selected{border:1.5px solid var(--gold);color:var(--gold)}
+.cal-day.today.selected{background:var(--orange);border:2px solid var(--gold);color:#1a1410}
+.cal-day.has-event::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.cal-day.today.has-event::after{background:#1a1410}
+.cal-day.empty{opacity:0;pointer-events:none}
+.day-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:8px}
+.day-panel-title{font-size:13px;font-weight:600;color:var(--gold);margin-bottom:10px}
+.sched-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;min-height:16px}
+.sched-item{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:8px;padding:9px 10px;transition:opacity 0.2s}
+.sched-time{font-size:11px;color:var(--text2);min-width:40px;font-weight:500}
+.sched-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sched-title-txt{flex:1;font-size:13px;color:var(--text)}
+.sched-cat{font-size:10px;padding:2px 8px;border-radius:8px}
+.sc-sport{background:#2a1e0e;color:var(--orange);border:1px solid var(--orange)}
+.sc-personal{background:#0e1a2a;color:var(--blue);border:1px solid #3a6a9a}
+.sc-work{background:#0e2a1a;color:#6ac88a;border:1px solid #3a8a5a}
+.sched-del{background:none;border:none;color:#5a3a2a;cursor:pointer;font-size:13px;padding:0 2px;transition:color 0.15s}
+.sched-del:hover{color:var(--red)}
+.add-ev-form{border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:7px}
+.add-ev-row{display:flex;gap:7px}
+.add-ev-row input,.add-ev-row select{flex:1;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:12px;outline:none}
+.add-ev-row input:focus{border-color:var(--orange)}
+.add-ev-row select option{background:#1a1410}
+.add-ev-btn{background:var(--orange);color:#1a1410;border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all 0.1s}
+.add-ev-btn:active{transform:scale(0.95)}
+
+/* ── GOALS ── */
+.goals-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.gs-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center}
+.gs-num{font-size:26px;font-weight:800;color:var(--gold)}
+.gs-lbl{font-size:9px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+.goal-add-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.goal-add-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.goal-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:13px;outline:none;transition:border-color 0.2s}
+.goal-input::placeholder{color:#4a3a22}
+.goal-input:focus{border-color:var(--orange)}
+.goal-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.goal-select{flex:1;padding:9px 8px;border-radius:8px;border:1px solid var(--border);background:#1a1410;color:var(--text);font-size:12px;outline:none;min-width:90px}
+.goal-select option{background:#1a1410}
+.target-wrap{display:flex;align-items:center;gap:5px;background:#1a1410;border:1px solid var(--border);border-radius:8px;padding:6px 8px;flex-shrink:0}
+.target-lbl{font-size:11px;color:var(--text2)}
+.t-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--gold);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;transition:all 0.1s}
+.t-btn:active{background:#3a2a10;transform:scale(0.9)}
+.t-num{font-size:15px;font-weight:700;color:var(--gold);min-width:24px;text-align:center}
+.goal-add-btn{padding:9px 16px;background:var(--orange);color:#1a1410;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:800;flex-shrink:0;transition:all 0.1s}
+.goal-add-btn:active{transform:scale(0.95)}
+.goal-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;transition:all 0.2s}
+.goal-card.achieved{border-color:var(--orange);background:linear-gradient(135deg,var(--bg2),#2a1e08)}
+.goal-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 14px}
+.goal-card.cat-sport::before{background:var(--orange)}
+.goal-card.cat-health::before{background:var(--red)}
+.goal-card.cat-personal::before{background:var(--blue)}
+.goal-card.cat-work::before{background:#6ac88a}
+.goal-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.goal-emoji-big{font-size:28px;flex-shrink:0}
+.goal-header-info{flex:1;min-width:0}
+.goal-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.g-cat-tag{font-size:10px;padding:2px 8px;border-radius:10px}
+.gt-sport{background:#2a1e0e;color:var(--orange);border:1px solid #5a3a18}
+.gt-health{background:#3a0e0e;color:var(--red);border:1px solid #6a2a2a}
+.gt-personal{background:#0e1a2a;color:var(--blue);border:1px solid #2a4a6a}
+.gt-work{background:#0e2a1a;color:#6ac88a;border:1px solid #2a6a4a}
+.g-del{background:none;border:none;color:#3a2a18;cursor:pointer;font-size:16px;padding:0;line-height:1;flex-shrink:0;transition:color 0.15s}
+.g-del:hover{color:var(--red)}
+.goal-body{display:flex;align-items:center;gap:14px}
+.circle-wrap{position:relative;width:80px;height:80px;flex-shrink:0}
+.circle-wrap svg{transform:rotate(-90deg)}
+.circle-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.pct-num{font-size:18px;font-weight:800;color:var(--gold);line-height:1}
+.pct-sym{font-size:10px;color:var(--text2)}
+.goal-detail{flex:1}
+.detail-counter{font-size:13px;color:var(--text);margin-bottom:8px}
+.detail-counter .big{color:var(--gold);font-size:18px;font-weight:800}
+.detail-counter .of{color:var(--text3);font-size:12px}
+.seg-bar{display:flex;gap:3px;margin-bottom:10px}
+.seg{flex:1;height:10px;border-radius:3px;background:#2a1e0e;transition:background 0.3s}
+.seg.filled{background:var(--orange)}
+.seg.filled.complete{background:var(--green)}
+.goal-footer{display:flex;align-items:center}
+.achieved-stamp{font-size:12px;font-weight:700;color:var(--green)}
+.inc-btn{background:var(--bg3);border:1px solid var(--orange);color:var(--gold);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:700;transition:all 0.15s}
+.inc-btn:active{transform:scale(0.95);background:#3a2a10}
+
+/* ── EMPTY ── */
+.empty-msg{text-align:center;padding:24px 0;color:#4a3a22;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">🔥</div>
+  <div class="splash-title">RISE <span>COACHING</span></div>
+  <div class="splash-sub">Strong Body · Strong Mind · Strong Future</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<div class="app-shell">
+  <div class="header">
+    <div class="logo-circle">🔥</div>
+    <div class="logo-text">
+      <div class="logo-main">RISE <span class="logo-accent">COACHING</span></div>
+      <div class="logo-sub">Strong Body. Strong Mind. Strong Future.</div>
+    </div>
+    <div class="streak-badge">🔥 <span id="streak-num">7</span> ימים</div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPage('home',this)"><span class="nav-icon">🏠</span>בית</button>
+    <button class="nav-btn" onclick="showPage('tasks',this)"><span class="nav-icon">✅</span>משימות</button>
+    <button class="nav-btn" onclick="showPage('workout',this)"><span class="nav-icon">💪</span>אימון</button>
+    <button class="nav-btn" onclick="showPage('calendar',this)"><span class="nav-icon">📅</span>לוח שנה</button>
+    <button class="nav-btn" onclick="showPage('goals',this)"><span class="nav-icon">🎯</span>יעדים</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="page active">
+    <div class="greeting">
+      <div class="greeting-time" id="greeting-time">בוקר טוב</div>
+      <div class="greeting-msg" id="greeting-msg">מוכן לעלות גבוה? 🚀</div>
+    </div>
+    <div class="quote-banner">
+      <div class="quote-text" id="daily-quote">"הגוף משיג מה שהמוח מאמין בו."</div>
+      <div class="quote-author" id="daily-author">— Napoleon Hill</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="h-tasks">6</div><div class="stat-label">משימות</div></div>
+      <div class="stat-card"><div class="stat-num" id="h-workouts">3</div><div class="stat-label">אימונים</div></div>
+      <div class="stat-card"><div class="stat-num">82<span style="font-size:10px">ק"ג</span></div><div class="stat-label">משקל</div></div>
+      <div class="stat-card"><div class="stat-num" id="h-goals-num">3</div><div class="stat-label">יעדים</div></div>
+    </div>
+    <div class="week-card">
+      <div class="week-top">
+        <div class="week-title">אימונים השבוע</div>
+        <div class="week-count" id="week-count">3 / 5</div>
+      </div>
+      <div class="week-dots" id="week-dots"></div>
+    </div>
+    <div class="sec-title">משימות דחופות</div>
+    <div id="home-task-preview"></div>
+    <div class="sec-title" style="margin-top:8px">האימון הבא</div>
+    <div class="next-workout-card">
+      <div class="nw-icon">🏋️</div>
+      <div class="nw-info"><div class="nw-name">כוח — חזה וכתפיים</div><div class="nw-meta">היום · 18:00 · 60 דק'</div></div>
+      <div class="nw-badge">היום</div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div id="tasks" class="page">
+    <div class="progress-row">
+      <div class="prog-circle">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="#2a1e0e" stroke-width="5"/>
+          <circle id="prog-arc" cx="28" cy="28" r="24" fill="none" stroke="#c8921a" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+        </svg>
+        <div class="prog-text" id="prog-pct">0%</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">התקדמות יומית</div>
+        <div style="font-size:11px;color:var(--text3)" id="prog-sub">בוא נתחיל!</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3)" id="done-count"></div>
+    </div>
+    <div class="filter-row">
+      <button class="filt-btn active" onclick="setFilter('all',this)">הכל</button>
+      <button class="filt-btn" onclick="setFilter('sport',this)">🏃 ספורט</button>
+      <button class="filt-btn" onclick="setFilter('personal',this)">👤 אישי</button>
+      <button class="filt-btn" onclick="setFilter('work',this)">💼 עבודה</button>
+      <button class="filt-btn" onclick="setFilter('urgent',this)">🔥 דחוף</button>
+      <button class="filt-btn" onclick="setFilter('done',this)">✓ הושלם</button>
+    </div>
+    <div class="add-box">
+      <div class="add-box-lbl">+ משימה חדשה</div>
+      <input id="t-input" placeholder="כתוב את שם המשימה כאן..."/>
+      <div class="add-box-row">
+        <select id="t-cat"><option value="sport">🏃 ספורט</option><option value="personal">👤 אישי</option><option value="work">💼 עבודה</option></select>
+        <select id="t-pri"><option value="urgent">🔥 דחוף</option><option value="high">⚡ גבוה</option><option value="normal" selected>— רגיל</option></select>
+        <button class="add-btn" onclick="addTask()">הוסף</button>
+      </div>
+    </div>
+    <div class="sec-lbl">ממתינות</div>
+    <div class="task-list-wrap" id="pending-list"></div>
+    <div id="done-section-wrap" style="display:none">
+      <div class="done-sec-hdr">
+        <span class="done-green-lbl">הושלמו</span>
+        <span class="done-green-badge" id="done-badge">0</span>
+        <div class="done-green-line"></div>
+      </div>
+      <div class="task-list-wrap" id="done-list"></div>
+    </div>
+    <div class="empty-msg" id="empty-msg" style="display:none">אין משימות</div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div id="workout" class="page">
+    <div class="w-add-box">
+      <div class="w-lbl">+ רשום אימון חדש</div>
+      <input class="w-name-input" id="w-name" placeholder="שם האימון (כוח — חזה, ריצה 5K...)"/>
+      <div class="w-row">
+        <select class="w-select" id="w-type">
+          <option value="💪">💪 כוח</option><option value="🏃">🏃 ריצה</option>
+          <option value="🚴">🚴 אופניים</option><option value="🏊">🏊 שחייה</option>
+          <option value="🧘">🧘 יוגה</option><option value="⚡">⚡ HIIT</option><option value="🤸">🤸 אחר</option>
+        </select>
+        <div class="dur-wrap">
+          <span class="dur-label">⏰</span>
+          <div class="dur-controls">
+            <button class="dur-btn" onclick="changeDur(-5)">−</button>
+            <span class="dur-val" id="dur-val">30</span>
+            <span class="dur-unit">דק'</span>
+            <button class="dur-btn" onclick="changeDur(5)">+</button>
+          </div>
+        </div>
+        <button class="w-add-btn" onclick="addWorkout()">הוסף</button>
+      </div>
+    </div>
+    <div class="sec-title">אימונים אחרונים</div>
+    <div id="workout-list"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="calendar" class="page">
+    <div class="cal-nav">
+      <div class="cal-arrow" onclick="changeMonth(-1)">‹</div>
+      <div class="cal-center">
+        <div class="cal-month-name" id="cal-month-name">אפריל</div>
+        <div class="cal-year-name" id="cal-year-name">2026</div>
+      </div>
+      <div class="cal-arrow" onclick="changeMonth(1)">›</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="day-panel">
+      <div class="day-panel-title" id="day-panel-title">👆 בחר יום לתכנון לוז</div>
+      <div class="sched-list" id="sched-list"><div style="font-size:12px;color:#5a4a2a;text-align:center;padding:6px 0">לחץ על יום בלוח</div></div>
+      <div class="add-ev-form" id="add-ev-form" style="display:none">
+        <div class="add-ev-row">
+          <input type="time" id="ev-time" value="08:00" style="max-width:95px"/>
+          <input type="text" id="ev-title" placeholder="שם האירוע..."/>
+        </div>
+        <div class="add-ev-row">
+          <select id="ev-cat"><option value="sport">ספורט</option><option value="personal">אישי</option><option value="work">עבודה</option></select>
+          <button class="add-ev-btn" onclick="addEvent()">+ הוסף</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+  <div id="goals" class="page">
+    <div class="goals-summary">
+      <div class="gs-card"><div class="gs-num" id="gs-total">3</div><div class="gs-lbl">יעדים</div></div>
+      <div class="gs-card"><div class="gs-num" id="gs-done">0</div><div class="gs-lbl">הושגו ✅</div></div>
+      <div class="gs-card"><div class="gs-num" id="gs-pct">0%</div><div class="gs-lbl">הצלחה</div></div>
+    </div>
+    <div class="goal-add-box">
+      <div class="goal-add-lbl">🎯 יעד חדש</div>
+      <input class="goal-input" id="g-name" placeholder='מה היעד שלך? (לרוץ 10K, לרדת 5 ק"ג...)'/>
+      <div class="goal-row">
+        <select class="goal-select" id="g-cat"><option value="sport">🏃 ספורט</option><option value="health">❤️ בריאות</option><option value="personal">👤 אישי</option><option value="work">💼 עבודה</option></select>
+        <select class="goal-select" id="g-emoji" style="max-width:80px"><option value="🎯">🎯</option><option value="🏃">🏃</option><option value="💪">💪</option><option value="⚖️">⚖️</option><option value="🥗">🥗</option><option value="😴">😴</option><option value="📚">📚</option><option value="💰">💰</option><option value="🧘">🧘</option></select>
+        <div class="target-wrap">
+          <span class="target-lbl">יעד:</span>
+          <button class="t-btn" onclick="changeTarget(-1)">−</button>
+          <span class="t-num" id="g-target">10</span>
+          <button class="t-btn" onclick="changeTarget(1)">+</button>
+        </div>
+        <button class="goal-add-btn" onclick="addGoal()">הוסף</button>
+      </div>
+    </div>
+    <div class="sec-lbl">היעדים שלי</div>
+    <div id="goals-list"></div>
+    <div class="empty-msg" id="goals-empty" style="display:none">עדיין אין יעדים — הוסף את הראשון! 🎯</div>
+  </div>
+</div>
+
+<script>
+// ── SPLASH ──
+setTimeout(function(){document.getElementById('splash').classList.add('hide');},2000);
+
+// ── GREETING & QUOTE ──
+var quotes=[
+  {q:'"הגוף משיג מה שהמוח מאמין בו."',a:'Napoleon Hill'},
+  {q:'"אל תעצור כשאתה עייף. עצור כשאתה גמר."',a:'אנונימי'},
+  {q:'"כל מסע של אלף מייל מתחיל בצעד אחד."',a:'לאו צה'},
+  {q:'"ההצלחה היא סכום של מאמצים קטנים שחוזרים על עצמם יום אחר יום."',a:'Robert Collier'},
+  {q:'"כאב שאתה מרגיש היום הוא כוח שתרגיש מחר."',a:'אנונימי'},
+  {q:'"אל תרצה שיהיה קל יותר — רצה שאתה תהיה טוב יותר."',a:'Jim Rohn'},
+  {q:'"הגדולה מגיעה לאלה שמחפשים אותה."',a:'אנונימי'},
+];
+(function(){
+  var h=new Date().getHours();
+  var greetTime=h<12?'בוקר טוב ☀️':h<17?'צהריים טובים 🌤':h<21?'ערב טוב 🌙':'לילה טוב 🌟';
+  var greetMsg=h<12?'מוכן לכבוש את היום? 💪':h<17?'המשך כך, אתה מצוין! 🔥':h<21?'איך היה היום? 😎':'זמן לנוח ולהתאושש 🧘';
+  document.getElementById('greeting-time').textContent=greetTime;
+  document.getElementById('greeting-msg').textContent=greetMsg;
+  var q=quotes[new Date().getDate()%quotes.length];
+  document.getElementById('daily-quote').textContent=q.q;
+  document.getElementById('daily-author').textContent='— '+q.a;
+})();
+
+// ── WEEK DOTS ──
+function buildWeekDots(count){
+  var wrap=document.getElementById('week-dots');wrap.innerHTML='';
+  for(var i=0;i<5;i++){
+    var d=document.createElement('div');
+    d.className='week-dot'+(i<count?' done':'')+(i===count?' today':'');
+    wrap.appendChild(d);
+  }
+  document.getElementById('week-count').textContent=Math.min(count,5)+' / 5';
+}
+
+// ── DATA ──
+var tasks=[
+  {id:1,name:'ריצה 5 ק"מ בוקר',cat:'sport',pri:'high',done:false},
+  {id:2,name:'שתיית 2 ליטר מים',cat:'personal',pri:'normal',done:true},
+  {id:3,name:'פגישת צוות 10:00',cat:'work',pri:'urgent',done:false},
+  {id:4,name:'מתיחות 15 דקות',cat:'sport',pri:'normal',done:false},
+  {id:5,name:'ארוחת בוקר בריאה',cat:'personal',pri:'high',done:true},
+  {id:6,name:'שליחת דו"ח שבועי',cat:'work',pri:'urgent',done:false}
+];
+var workouts=[
+  {id:1,name:'כוח — רגליים',icon:'💪',duration:55,time:'אתמול'},
+  {id:2,name:'ריצה אינטרוולים',icon:'🏃',duration:40,time:'לפני יומיים'},
+  {id:3,name:'יוגה ומתיחות',icon:'🧘',duration:45,time:'לפני 3 ימים'}
+];
+var goals=[
+  {id:1,name:'לרוץ 10K ברצף',emoji:'🏃',cat:'sport',target:10,current:4},
+  {id:2,name:'לרדת 5 ק"ג',emoji:'⚖️',cat:'health',target:5,current:2},
+  {id:3,name:'20 אימונים בחודש',emoji:'💪',cat:'sport',target:20,current:12}
+];
+var nextTId=7,nextWId=4,nextGId=4,durVal=30,gTarget=10,activeFilter='all';
+var catCls={sport:'c-sport',personal:'c-personal',work:'c-work'};
+var catLbl={sport:'ספורט',personal:'אישי',work:'עבודה'};
+var priCls={urgent:'p-urgent',high:'p-high',normal:'p-normal'};
+var priLbl={urgent:'🔥 דחוף',high:'⚡ גבוה',normal:'— רגיל'};
+var priOrder={urgent:0,high:1,normal:2};
+var catTagG={sport:'gt-sport',health:'gt-health',personal:'gt-personal',work:'gt-work'};
+var catLblG={sport:'ספורט',health:'בריאות',personal:'אישי',work:'עבודה'};
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById(id).classList.add('active');btn.classList.add('active');
+  if(id==='tasks')renderTasks();
+  if(id==='home'){renderHomePreview();updateHomeStats();}
+  if(id==='workout')renderWorkouts();
+  if(id==='goals')renderGoals();
+}
+
+// TASKS
+function setFilter(f,btn){activeFilter=f;document.querySelectorAll('.filt-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderTasks();}
+function addTask(){
+  var inp=document.getElementById('t-input'),name=inp.value.trim();
+  if(!name){inp.focus();inp.style.borderColor='#e85a3a';setTimeout(function(){inp.style.borderColor='var(--border)';},800);return;}
+  tasks.push({id:nextTId++,name:name,cat:document.getElementById('t-cat').value,pri:document.getElementById('t-pri').value,done:false});
+  inp.value='';inp.focus();renderTasks();renderHomePreview();
+}
+function toggleDone(id){for(var i=0;i<tasks.length;i++){if(tasks[i].id===id){tasks[i].done=!tasks[i].done;break;}}renderTasks();renderHomePreview();}
+function deleteTask(id){tasks=tasks.filter(function(t){return t.id!==id;});renderTasks();renderHomePreview();}
+function makeTaskCard(t){
+  var div=document.createElement('div');div.className='task-card '+t.pri+(t.done?' done-card':'');
+  var meta=t.done?'<span class="done-tag">✓ הושלם</span><span class="cat-tag '+catCls[t.cat]+'">'+catLbl[t.cat]+'</span>':'<span class="pri-tag '+priCls[t.pri]+'">'+priLbl[t.pri]+'</span><span class="cat-tag '+catCls[t.cat]+'">'+catLbl[t.cat]+'</span>';
+  div.innerHTML='<div class="task-check" id="chk'+t.id+'">'+(t.done?'✓':'')+'</div><div class="task-body"><span class="task-name">'+t.name+'</span><div class="task-meta">'+meta+'</div></div><button class="del-x" id="del'+t.id+'">✕</button>';
+  div.querySelector('#chk'+t.id).addEventListener('click',function(e){e.stopPropagation();toggleDone(t.id);});
+  div.querySelector('#del'+t.id).addEventListener('click',function(e){e.stopPropagation();deleteTask(t.id);});
+  div.addEventListener('click',function(){toggleDone(t.id);});
+  return div;
+}
+function renderTasks(){
+  var filtered=tasks.slice();
+  if(activeFilter==='sport')filtered=tasks.filter(function(t){return t.cat==='sport';});
+  else if(activeFilter==='personal')filtered=tasks.filter(function(t){return t.cat==='personal';});
+  else if(activeFilter==='work')filtered=tasks.filter(function(t){return t.cat==='work';});
+  else if(activeFilter==='urgent')filtered=tasks.filter(function(t){return t.pri==='urgent';});
+  else if(activeFilter==='done')filtered=tasks.filter(function(t){return t.done;});
+  var pending=filtered.filter(function(t){return !t.done;}).sort(function(a,b){return priOrder[a.pri]-priOrder[b.pri];});
+  var done=filtered.filter(function(t){return t.done;});
+  var pList=document.getElementById('pending-list'),dList=document.getElementById('done-list');
+  pList.innerHTML='';dList.innerHTML='';
+  pending.forEach(function(t){pList.appendChild(makeTaskCard(t));});
+  done.forEach(function(t){dList.appendChild(makeTaskCard(t));});
+  document.getElementById('done-section-wrap').style.display=done.length?'block':'none';
+  document.getElementById('done-badge').textContent=done.length;
+  document.getElementById('empty-msg').style.display=(pending.length===0&&done.length===0)?'block':'none';
+  var total=tasks.length,doneAll=tasks.filter(function(t){return t.done;}).length;
+  var pct=total?Math.round(doneAll/total*100):0;
+  document.getElementById('prog-arc').style.strokeDashoffset=150.8-(150.8*pct/100);
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('done-count').textContent=doneAll+' / '+total;
+  document.getElementById('prog-sub').textContent=pct===100?'🎉 כל המשימות הושלמו!':pct>=50?'חצי הדרך 💪':doneAll===0?'בוא נתחיל!':'ממשיך קדימה...';
+  document.getElementById('h-tasks').textContent=tasks.length;
+}
+function renderHomePreview(){
+  var preview=document.getElementById('home-task-preview');if(!preview)return;preview.innerHTML='';
+  var show=tasks.filter(function(t){return !t.done;}).sort(function(a,b){return priOrder[a.pri]-priOrder[b.pri];}).slice(0,3);
+  if(!show.length){preview.innerHTML='<div class="empty-msg" style="padding:10px 0">כל המשימות הושלמו! 🎉</div>';return;}
+  show.forEach(function(t){
+    var d=document.createElement('div');d.className='task-card '+t.pri;d.style.marginBottom='7px';
+    d.innerHTML='<div class="task-check"></div><div class="task-body"><span class="task-name">'+t.name+'</span><div class="task-meta"><span class="pri-tag '+priCls[t.pri]+'">'+priLbl[t.pri]+'</span><span class="cat-tag '+catCls[t.cat]+'">'+catLbl[t.cat]+'</span></div></div>';
+    preview.appendChild(d);
+  });
+}
+
+// WORKOUTS
+function changeDur(d){durVal=Math.max(5,durVal+d);document.getElementById('dur-val').textContent=durVal;}
+function addWorkout(){
+  var inp=document.getElementById('w-name'),name=inp.value.trim();
+  if(!name){inp.style.borderColor='#e85a3a';setTimeout(function(){inp.style.borderColor='var(--border)';},800);inp.focus();return;}
+  workouts.unshift({id:nextWId++,name:name,icon:document.getElementById('w-type').value,duration:durVal,time:'הרגע'});
+  inp.value='';inp.focus();renderWorkouts();updateHomeStats();
+}
+function deleteWorkout(id){workouts=workouts.filter(function(w){return w.id!==id;});renderWorkouts();updateHomeStats();}
+function renderWorkouts(){
+  var list=document.getElementById('workout-list');list.innerHTML='';
+  if(!workouts.length){list.innerHTML='<div class="empty-msg">אין אימונים עדיין — הוסף את הראשון! 💪</div>';return;}
+  workouts.forEach(function(w){
+    var card=document.createElement('div');card.className='workout-card';
+    card.innerHTML='<div class="workout-icon-box">'+w.icon+'</div><div class="w-info"><div class="w-name">'+w.name+'</div><div class="w-meta">'+w.time+'</div></div><div class="w-dur-badge">⏰ '+w.duration+' דק\'</div><button class="w-del" id="wdel'+w.id+'">✕</button>';
+    card.querySelector('#wdel'+w.id).addEventListener('click',function(e){e.stopPropagation();deleteWorkout(w.id);});
+    list.appendChild(card);
+  });
+}
+function updateHomeStats(){
+  document.getElementById('h-workouts').textContent=workouts.length;
+  buildWeekDots(Math.min(workouts.length,5));
+}
+
+// GOALS
+function changeTarget(d){gTarget=Math.max(1,gTarget+d);document.getElementById('g-target').textContent=gTarget;}
+function addGoal(){
+  var inp=document.getElementById('g-name'),name=inp.value.trim();
+  if(!name){inp.style.borderColor='#e85a3a';setTimeout(function(){inp.style.borderColor='var(--border)';},800);inp.focus();return;}
+  goals.push({id:nextGId++,name:name,emoji:document.getElementById('g-emoji').value,cat:document.getElementById('g-cat').value,target:gTarget,current:0});
+  inp.value='';inp.focus();renderGoals();
+}
+function incGoal(id){var g=goals.find(function(g){return g.id===id;});if(g&&g.current<g.target){g.current++;renderGoals();}}
+function deleteGoal(id){goals=goals.filter(function(g){return g.id!==id;});renderGoals();}
+function renderGoals(){
+  var list=document.getElementById('goals-list');list.innerHTML='';
+  var total=goals.length,done=goals.filter(function(g){return g.current>=g.target;}).length;
+  document.getElementById('gs-total').textContent=total;
+  document.getElementById('gs-done').textContent=done;
+  document.getElementById('gs-pct').textContent=total?Math.round(done/total*100)+'%':'0%';
+  document.getElementById('h-goals-num').textContent=total;
+  document.getElementById('goals-empty').style.display=total?'none':'block';
+  goals.forEach(function(g){
+    var pct=Math.min(Math.round(g.current/g.target*100),100);
+    var isDone=g.current>=g.target;
+    var segs=Math.min(g.target,20),filledSegs=Math.round(pct/100*segs);
+    var segHtml='';for(var s=0;s<segs;s++)segHtml+='<div class="seg'+(s<filledSegs?' filled'+(isDone?' complete':''):'')+'"></div>';
+    var r=34,circ=2*Math.PI*r,dash=circ*(pct/100);
+    var sc=isDone?'#22c55e':'#c8921a';
+    var card=document.createElement('div');card.className='goal-card cat-'+g.cat+(isDone?' achieved':'');
+    card.innerHTML='<div class="goal-header"><div class="goal-emoji-big">'+g.emoji+'</div><div class="goal-header-info"><div class="goal-name">'+g.name+'</div><span class="g-cat-tag '+catTagG[g.cat]+'">'+catLblG[g.cat]+'</span></div><button class="g-del" id="gdel'+g.id+'">✕</button></div>'
+      +'<div class="goal-body"><div class="circle-wrap"><svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="'+r+'" fill="none" stroke="#2a1e0e" stroke-width="7"/><circle cx="40" cy="40" r="'+r+'" fill="none" stroke="'+sc+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ-dash)+'"/></svg><div class="circle-pct">'+(isDone?'<div style="font-size:26px;line-height:1">🏆</div>':'<div class="pct-num">'+pct+'</div><div class="pct-sym">%</div>')+'</div></div>'
+      +'<div class="goal-detail"><div class="detail-counter"><span class="big">'+g.current+'</span> <span class="of">/ '+g.target+'</span></div><div class="seg-bar">'+segHtml+'</div><div class="goal-footer">'+(isDone?'<span class="achieved-stamp">🎉 יעד הושג!</span>':'<button class="inc-btn" id="ginc'+g.id+'">+ עדכן התקדמות</button>')+'</div></div></div>';
+    card.querySelector('#gdel'+g.id).addEventListener('click',function(e){e.stopPropagation();deleteGoal(g.id);});
+    if(!isDone)card.querySelector('#ginc'+g.id).addEventListener('click',function(e){e.stopPropagation();incGoal(g.id);});
+    list.appendChild(card);
+  });
+}
+
+// CALENDAR
+var MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+var DAYS=['א','ב','ג','ד','ה','ו','ש'],HEB=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+var curM=new Date().getMonth(),curY=new Date().getFullYear(),selD=null,selM=null,selY=null;
+var evDB={};
+evDB['2026-3-29']=[{time:'18:00',title:'אימון כוח — חזה',cat:'sport'}];
+evDB['2026-3-30']=[{time:'07:00',title:'ריצה בוקר',cat:'sport'}];
+evDB['2026-4-2']=[{time:'19:00',title:'שיעור יוגה',cat:'sport'}];
+function eKey(y,m,d){return y+'-'+m+'-'+d;}
+function scCls(c){return c==='sport'?'sc-sport':c==='work'?'sc-work':'sc-personal';}
+function scLbl(c){return c==='sport'?'ספורט':c==='work'?'עבודה':'אישי';}
+function dotClr(c){return c==='sport'?'#c8921a':c==='work'?'#6ac88a':'#6aade8';}
+function changeMonth(dir){
+  curM+=dir;if(curM>11){curM=0;curY++;}else if(curM<0){curM=11;curY--;}
+  selD=null;selM=null;selY=null;buildCal();
+  document.getElementById('day-panel-title').textContent='👆 בחר יום לתכנון לוז';
+  document.getElementById('sched-list').innerHTML='<div style="font-size:12px;color:#5a4a2a;text-align:center;padding:6px 0">לחץ על יום בלוח</div>';
+  document.getElementById('add-ev-form').style.display='none';
+}
+function buildCal(){
+  document.getElementById('cal-month-name').textContent=MONTHS[curM];
+  document.getElementById('cal-year-name').textContent=curY;
+  var grid=document.getElementById('cal-grid');grid.innerHTML='';
+  DAYS.forEach(function(d){var h=document.createElement('div');h.className='cal-hdr';h.textContent=d;grid.appendChild(h);});
+  var now=new Date(),todayD=now.getDate(),todayM=now.getMonth(),todayY=now.getFullYear();
+  var offset=(new Date(curY,curM,1).getDay()+1)%7,total=new Date(curY,curM+1,0).getDate();
+  for(var i=0;i<offset;i++){var e=document.createElement('div');e.className='cal-day empty';grid.appendChild(e);}
+  for(var d=1;d<=total;d++){
+    var el=document.createElement('div');el.className='cal-day';el.textContent=d;
+    if(d===todayD&&curM===todayM&&curY===todayY)el.classList.add('today');
+    if(selD===d&&selM===curM&&selY===curY)el.classList.add('selected');
+    var k=eKey(curY,curM,d);if(evDB[k]&&evDB[k].length)el.classList.add('has-event');
+    (function(dd,mm,yy){el.addEventListener('click',function(){selectDay(yy,mm,dd);});})(d,curM,curY);
+    grid.appendChild(el);
+  }
+}
+function selectDay(y,m,d){
+  selD=d;selM=m;selY=y;buildCal();
+  document.getElementById('day-panel-title').textContent='יום '+HEB[new Date(y,m,d).getDay()]+', '+d+' ב'+MONTHS[m]+' '+y;
+  renderSched(eKey(y,m,d));
+  var f=document.getElementById('add-ev-form');f.style.display='flex';f.style.flexDirection='column';
+}
+function renderSched(k){
+  var list=document.getElementById('sched-list');list.innerHTML='';
+  var evs=evDB[k]||[];
+  if(!evs.length){list.innerHTML='<div style="font-size:12px;color:#5a4a2a;text-align:center;padding:6px 0">אין אירועים — הוסף למטה</div>';return;}
+  evs.slice().sort(function(a,b){return a.time.localeCompare(b.time);}).forEach(function(ev){
+    var idx=evs.indexOf(ev),row=document.createElement('div');row.className='sched-item';
+    row.innerHTML='<span class="sched-time">'+ev.time+'</span><div class="sched-dot" style="background:'+dotClr(ev.cat)+'"></div><span class="sched-title-txt">'+ev.title+'</span><span class="sched-cat '+scCls(ev.cat)+'">'+scLbl(ev.cat)+'</span><button class="sched-del" onclick="delEvent(\''+k+'\','+idx+')">✕</button>';
+    list.appendChild(row);
+  });
+}
+function delEvent(k,i){if(evDB[k])evDB[k].splice(i,1);renderSched(k);buildCal();}
+function addEvent(){
+  if(selD===null)return;
+  var time=document.getElementById('ev-time').value,title=document.getElementById('ev-title').value.trim(),cat=document.getElementById('ev-cat').value;
+  if(!title)return;
+  var k=eKey(selY,selM,selD);if(!evDB[k])evDB[k]=[];
+  evDB[k].push({time:time,title:title,cat:cat});
+  document.getElementById('ev-title').value='';renderSched(k);buildCal();
+}
+
+// KEYBOARD
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  var a=document.activeElement;
+  if(a.id==='t-input')addTask();
+  else if(a.id==='w-name')addWorkout();
+  else if(a.id==='g-name')addGoal();
+  else if(a.id==='ev-title')addEvent();
+});
+
+// INIT
+buildCal();renderTasks();renderHomePreview();renderWorkouts();renderGoals();updateHomeStats();buildWeekDots(3);
+</script>
+</body>
+</html>
